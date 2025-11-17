@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuiz Angka — Arab & English (20 Soal)</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,Arial}
+
+    #bg-video{position:fixed;right:0;bottom:0;min-width:100%;min-height:100%;object-fit:cover;z-index:-2;filter:brightness(.65)}
+
+
+    .container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px}
+    .card{width:100%;max-width:960px;background:#ffffffee;border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.25);padding:28px}
+
+    header{text-align:center}
+    header img{width:120px;display:block;margin:0 auto 12px auto}
+    h1{margin:0;font-size:26px;font-weight:800}
+    p.lead{margin:6px 0 0 0;font-size:15px;color:#333}
+
+    .quiz{margin-top:22px}
+    .arabic{font-size:40px;direction:rtl;font-weight:800;margin-bottom:6px}
+    .eng{font-size:14px;margin-bottom:14px;color:#333}
+    .numtag{font-size:14px;margin-bottom:8px;color:#0b7285;font-weight:700}
+
+    .options{display:grid;gap:10px;margin-top:10px}
+    .option{padding:12px;background:white;border-radius:10px;border:1px solid #ddd;cursor:pointer;display:flex;justify-content:space-between}
+    .option:hover{background:#f0f9ff}
+    .option.selected{border-color:#1971c2;background:#e7f5ff}
+
+    .btn{padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .btn-primary{background:#228be6;color:white}
+    .btn-ghost{background:white;border:1px solid #ccc}
+
+    .progress{height:10px;background:#e9ecef;border-radius:999px;overflow:hidden;margin-top:12px}
+    .progress i{display:block;height:100%;background:#20c997;width:0}
+
+    footer{text-align:center;color:#333;margin-top:12px;font-size:13px}
+  </style>
+</head>
+<body>
+
+  <video id="bg-video" autoplay muted loop playsinline>
+    <source src="laut.mp4" type="video/mp4">
+  </video>
+
+
+  <div class="container">
+    <div class="card">
+
+      <header>
+        <img src="LOGO SDIT 2023.png" alt="Logo">
+        <h1>Kuiz Angka — Bahasa Arab & English (20 Soal)</h1>
+        <p class="lead">Dominan Arab • 30% English • Ada skor & musik</p>
+        <button class="btn btn-primary" id="nextBtn">Jawab & Lanjut</button>
+        <button class="btn btn-ghost" id="restartBtn">Mulai Ulang</button>
+        <button class="btn btn-ghost" id="playMusic">Putar Musik</button>
+      </header>
+
+      <div class="quiz">
+        <div id="questionBox"></div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between">
+          <div>Soal <span id="qNumber">0</span>/ <span id="qTotal">20</span></div>
+          <div>Skor: <b id="currentScore">0</b></div>
+        </div>
+        <div class="progress"><i id="progressBar"></i></div>
+      </div>
+
+      <footer>Selamat belajar!</footer>
+    </div>
+  </div>
+
+  <audio id="bgMusic" src="1. MARS TIHAMAH.mp3"></audio>
+
+  <script>
+    const questions = [
+      // 20 SOAL — Nomor + dominan Arab + 30% English
+      {n:1,qA:'مَا الرَّقْمُ: ١',qE:'What number is this?',opt:[1,2,3,4],ans:1},
+      {n:2,qA:'اخْتَرِ الرَّقْمَ: ٥',qE:'Choose the number.',opt:[5,6,3,1],ans:5},
+      {n:3,qA:'مَا الرَّقْمُ: ٨',qE:'What is this number?',opt:[7,8,9,5],ans:8},
+      {n:4,qA:'أَيُّ رَقْمٍ يُمَثِّلُ ٣؟',qE:'Which is 3?',opt:[3,8,2,5],ans:3},
+      {n:5,qA:'"Seven" مَا مُرَادِفُهَا؟',qE:'Choose Arabic for Seven.',opt:[7,9,4,2],ans:7},
+      {n:6,qA:'"Four" مَا مُرَادِفُهَا؟',qE:'Pick Arabic for Four.',opt:[4,3,8,10],ans:4},
+      {n:7,qA:'مَا هُوَ الرَّقْمُ: ٢',qE:'What is the number 2?',opt:[2,5,1,4],ans:2},
+      {n:8,qA:'اخْتَرِ: ٩',qE:'Select number 9.',opt:[9,8,3,1],ans:9},
+      {n:9,qA:'"Ten" مَا هُوَ؟',qE:'Choose Arabic for Ten',opt:[10,9,3,7],ans:10},
+      {n:10,qA:'"Five" اخْتَرِ مُرَادِفَهَا',qE:'Pick Arabic for Five',opt:[5,8,2,4],ans:5},
+      {n:11,qA:'مَا هَذَا: ٦',qE:'What number is this?',opt:[5,6,2,8],ans:6},
+      {n:12,qA:'اخْتَرِ: ٧',qE:'Choose Number 7',opt:[7,3,4,1],ans:7},
+      {n:13,qA:'"Two" مَا مُرَادِفُهَا؟',qE:'Arabic for Two',opt:[2,3,8,6],ans:2},
+      {n:14,qA:'"Eight"?',qE:'Pick Arabic for Eight',opt:[8,6,3,9],ans:8},
+      {n:15,qA:'مَا الرَّقْمُ: ٤',qE:'What is 4?',opt:[4,1,8,10],ans:4},
+      {n:16,qA:'اخْتَرِ: ٣',qE:'Select number 3',opt:[3,5,7,2],ans:3},
+      {n:17,qA:'"Nine"',qE:'Pick Arabic for Nine',opt:[9,4,7,3],ans:9},
+      {n:18,qA:'مَا هُوَ الرَّقْمُ: ١٠',qE:'What number is 10?',opt:[10,3,6,4],ans:10},
+      {n:19,qA:'"One" مَا مُرَادِفُهَا؟',qE:'Arabic for One',opt:[1,3,5,8],ans:1},
+      {n:20,qA:'"Six"',qE:'Pick Arabic for Six',opt:[6,4,2,9],ans:6},
+    ];
+
+    // State
+    let i=0, score=0;
+
+    const qBox=document.getElementById('questionBox');
+    const qNum=document.getElementById('qNumber');
+    const qTotal=document.getElementById('qTotal');
+    const cScore=document.getElementById('currentScore');
+    const pBar=document.getElementById('progressBar');
+    const nextBtn=document.getElementById('nextBtn');
+    const restartBtn=document.getElementById('restartBtn');
+    const bgMusic=document.getElementById('bgMusic');
+    const playMusicBtn=document.getElementById('playMusic');
+
+    qTotal.textContent=questions.length;
+
+    function render(){
+      let q=questions[i];
+      qNum.textContent=q.n;
+      pBar.style.width=(i/questions.length*100)+'%';
+      qBox.innerHTML=`
+        <div class='numtag'>Soal ${q.n}</div>
+        <div class='arabic'>${q.qA}</div>
+        <div class='eng'>${q.qE}</div>
+        <div class='options'>
+          ${q.opt.map(o=>`<div class='option' data-v='${o}'>${o}</div>`).join('')}
+        </div>`;
+      document.querySelectorAll('.option').forEach(el=>{
+        el.onclick=()=>{
+          document.querySelectorAll('.option').forEach(e=>e.classList.remove('selected'));
+          el.classList.add('selected');
+        }
+      })
+    }
+
+    function next(){
+      const sel=document.querySelector('.option.selected');
+      if(!sel) return;
+      const val=Number(sel.getAttribute('data-v'));
+      if(val===questions[i].ans) score+=10;
+      cScore.textContent=score;
+      i++;
+      if(i>=questions.length){
+        qBox.innerHTML=`<h2>SELESAI!</h2><p>Skor akhir: <b>${score}</b></p><button class='btn btn-primary' id='again'>Ulangi</button>`;
+        pBar.style.width='100%';
+        document.getElementById('again').onclick=reset;
+        return;
+      }
+      render();
+    }
+
+    function reset(){ i=0; score=0; cScore.textContent=0; render(); }
+
+    nextBtn.onclick=next;
+    restartBtn.onclick=reset;
+    playMusicBtn.onclick=()=>{ bgMusic.paused? bgMusic.play(): bgMusic.pause(); };
+
+    render();
+  </script>
+</body>
+</html>
